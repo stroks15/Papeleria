@@ -8,8 +8,9 @@ export function generateStaticParams() {
   return tramites.map((t) => ({ slug: t.slug }));
 }
 
-export default function PaginaTramite({ params }: { params: { slug: string } }) {
-  const tramite = getTramitePorSlug(params.slug);
+export default async function PaginaTramite({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const tramite = getTramitePorSlug(slug);
   if (!tramite) notFound();
 
   return (
