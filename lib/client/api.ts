@@ -131,6 +131,20 @@ export async function llamarApi<T>(ruta: string, opciones: Opciones = {}): Promi
     window.clearTimeout(temporizador);
   }
 
+  // Un error HTTP con cuerpo JSON ({ error }) se lanza como error, no se devuelve como éxito.
+  if (status >= 400) {
+    let mensaje = status === 404
+      ? 'La dirección ' + hostDe(url) + ' no tiene esta función (404). Revisa la dirección del servidor.'
+      : 'El servidor devolvió un error.';
+    try {
+      const cuerpo = JSON.parse(texto) as { error?: unknown };
+      if (typeof cuerpo.error === 'string' && cuerpo.error) mensaje = cuerpo.error;
+    } catch {
+      /* sin JSON: se usa el mensaje por defecto */
+    }
+    throw new ApiError('http', mensaje, status);
+  }
+
   let datos: unknown;
   try {
     datos = JSON.parse(texto);
