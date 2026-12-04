@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { apiBase, guardarServidor, probarServidor, urlValida } from '@/lib/client/api';
+import { apiBase, guardarServidor, probarServidor, servidorGuardado, urlValida } from '@/lib/client/api';
 
 /** Pequeño panel para corregir la dirección del servidor si la APK no logra conectarse. */
 export default function AjusteServidor() {
@@ -11,9 +11,11 @@ export default function AjusteServidor() {
 
   async function probar() {
     if (!urlValida(url)) return setEstado('Escribe una dirección que empiece con https://');
+    const anterior = servidorGuardado();
     guardarServidor(url);
     setProbando(true);
     const r = await probarServidor();
+    if (!r.ok) guardarServidor(anterior);
     setEstado((r.ok ? '✅ ' : '⚠️ ') + r.mensaje);
     setProbando(false);
   }
