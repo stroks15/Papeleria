@@ -7,10 +7,13 @@ import CamaraMultiple from '@/components/pdf/CamaraMultiple';
 import EditorPaginas from '@/components/pdf/EditorPaginas';
 import MiniaturaLayout from '@/components/pdf/MiniaturaLayout';
 import { cargarImagenes, componerPdf, guardarArchivo, liberarImagenes, type ImagenItem } from '@/lib/client/pdfComposer';
-import { colocaciones, distribuir, plantillaPorId, PLANTILLAS_POPULARES, type Pagina, type PlantillaId } from '@/lib/pdfLayout';
+import { colocaciones, distribuir, plantillaPorId, PLANTILLAS_POPULARES, type ItemLibre, type Pagina, type PlantillaId } from '@/lib/pdfLayout';
 
 type Eleccion = PlantillaId | 'libre';
 const MAX_IMAGENES = 60;
+
+// Contador para los ítems libres creados al convertir colocaciones (como en EditorPaginas.elegirPlantilla).
+let contadorLibre = 0;
 
 export default function CreadorPdf() {
   const [imagenes, setImagenes] = useState<ImagenItem[]>([]);
@@ -31,7 +34,20 @@ export default function CreadorPdf() {
 
   function reacomodar(lista: ImagenItem[], el: Eleccion) {
     if (!lista.length) return setPaginas([]);
-    if (el === 'libre') return setPaginas([{ tipo: 'libre', items: [] }]);
+    if (el === 'libre') {
+      // Al cambiar a acomodo libre se conservan las colocaciones actuales como ítems libres,
+      // igual que EditorPaginas.elegirPlantilla, en vez de vaciar las hojas.
+      const libres: Pagina[] = paginas.map((p) => {
+        const items: ItemLibre[] = colocaciones(p).map((c) => {
+          contadorLibre += 1;
+          return { id: 'libre-' + contadorLibre, imagenId: c.imagenId, ...c.rect };
+        });
+        const paginaLibre: Pagina = { tipo: 'libre', items };
+        return paginaLibre;
+      });
+      if (!libres.length) return setPaginas([{ tipo: 'libre', items: [] }]);
+      return setPaginas(libres);
+    }
     setPaginas(distribuir(lista.map((i) => i.id), el));
   }
 

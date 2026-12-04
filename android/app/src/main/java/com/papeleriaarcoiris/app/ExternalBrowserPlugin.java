@@ -7,7 +7,7 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.PluginMethod;
 
 @CapacitorPlugin(name = "ExternalBrowser")
 public class ExternalBrowserPlugin extends Plugin {
@@ -16,6 +16,10 @@ public class ExternalBrowserPlugin extends Plugin {
         String url = call.getString("url");
         if (url == null || url.trim().isEmpty()) {
             call.reject("Falta la URL del sitio oficial.");
+            return;
+        }
+        if (!url.startsWith("https://")) {
+            call.reject("Solo se permiten URLs https.");
             return;
         }
 

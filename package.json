@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "export": "NEXT_EXPORT=1 next build",
+    "export": "npm run export:android",
     "cap:sync": "npm run export:android && npx cap sync android",
     "android:build": "npm run cap:sync && cd android && ./gradlew assembleDebug",
     "export:android": "node scripts/export-android.mjs"
@@ -25,7 +25,7 @@
     "@supabase/supabase-js": "^2.45.4",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "clsx": "^2.1.1",
-    "next": "^14.2.5",
+    "next": "^15.5.29",
     "pdf-lib": "^1.17.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

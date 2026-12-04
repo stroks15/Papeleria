@@ -18,7 +18,8 @@ const PDF_ACTIONS = new Set(['create_cheatsheet','create_flashcards','fill_form'
 const EXT_IMAGEN = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
 function esPdfArchivo(f: File): boolean { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }
 function esImagenArchivo(f: File): boolean { return f.type.startsWith('image/') || EXT_IMAGEN.test(f.name) || (!f.type && !esPdfArchivo(f)); }
-
+// El PDF usa Helvetica (WinAnsi): se quitan los caracteres fuera de ese rango.
+function aWinAnsi(s:string):string{return s.replace(/[^\u0020-\u007E\u00A0-\u00FF\n]/g,'');}
 function toArtifact(filename:string,mimeType:string,dataUrl:string,size:number):Artifact {
   return { filename, mimeType, dataBase64:dataUrl.split(',')[1] || '', size };
 }
@@ -81,7 +82,7 @@ export default function ServicioClient({ servicio }:{servicio:AIServicio}) {
   }
 
   async function ai(){
-    const urls=await Promise.all(archivos.map(readFile)); const images=archivos.map((f,i)=>f.type.startsWith('image/')?urls[i]:null).filter((x):x is string=>!!x);
+    const urls=await Promise.all(archivos.map(readFile)); const images=archivos.map((f,i)=>esImagenArchivo(f)?urls[i]:null).filter((x):x is string=>!!x);
     const files=archivos.map((f,i)=>({data:urls[i],mimeType:f.type||'application/octet-stream',name:f.name}));
     const data=await llamarApi<any>('/api/assistant',{method:'POST',timeoutMs:30000,body:{message:mensaje.trim()||'Ayúdame con esta herramienta.',context:{currentModule:servicio.id,currentStep:'inicio',requestedAction:servicio.action},images,files}});
     if(!data.ok)throw new Error(data.error||'No se pudo ejecutar el servicio.');
@@ -91,7 +92,7 @@ export default function ServicioClient({ servicio }:{servicio:AIServicio}) {
       if(a.mimeType==='image/svg+xml'){try{a=await svgAPng(a);}catch{/* se mantiene el SVG */}}
       entregar(a);
     }
-    else if(PDF_ACTIONS.has(servicio.action)){const {PDFDocument,StandardFonts}=await import('pdf-lib');const pdf=await PDFDocument.create();let page=pdf.addPage([595.28,841.89]);const font=await pdf.embedFont(StandardFonts.Helvetica);let y=800;for(const raw of String(data.reply||'Listo.').replace(/\r/g,'').split('\n')){for(let x=0;x<raw.length;x+=85){if(y<45){page=pdf.addPage([595.28,841.89]);y=800;}page.drawText(raw.slice(x,x+85),{x:40,y,size:11,font});y-=16;}y-=5;}const bytes=await pdf.save({useObjectStreams:true,addDefaultPage:false});entregar(toArtifact('resultado-papeleria-arcoiris.pdf','application/pdf',dataUrl(bytes,'application/pdf'),bytes.byteLength));}
+    else if(PDF_ACTIONS.has(servicio.action)){const {PDFDocument,StandardFonts}=await import('pdf-lib');const pdf=await PDFDocument.create();let page=pdf.addPage([595.28,841.89]);const font=await pdf.embedFont(StandardFonts.Helvetica);let y=800;for(const raw of aWinAnsi(String(data.reply||'Listo.')).split('\n')){for(let x=0;x<raw.length;x+=85){if(y<45){page=pdf.addPage([595.28,841.89]);y=800;}page.drawText(raw.slice(x,x+85),{x:40,y,size:11,font});y-=16;}y-=5;}const bytes=await pdf.save({useObjectStreams:true,addDefaultPage:false});entregar(toArtifact('resultado-papeleria-arcoiris.pdf','application/pdf',dataUrl(bytes,'application/pdf'),bytes.byteLength));}
     setRespuesta(data.reply||'Listo.');
   }
 
@@ -133,7 +134,7 @@ export default function ServicioClient({ servicio }:{servicio:AIServicio}) {
         {archivos.length>0&&<p className="mt-3 rounded-2xl bg-papel p-3 text-sm text-tinta">{archivos.length} archivo(s) seleccionado(s).</p>}</div>}
 
       {servicio.action==='create_reminder'&&<div className="mt-5"><label htmlFor="fecha" className="font-bold text-tinta">Fecha y hora</label><input id="fecha" type="datetime-local" value={fechaRecordatorio} onChange={e=>setFechaRecordatorio(e.target.value)} className="mt-2 w-full rounded-2xl bg-white p-3 text-tinta ring-2 ring-tinta/10"/></div>}
-      {servicio.action!=='create_reminder'&&<><label htmlFor="mensaje" className="mt-5 block font-bold text-tinta">Instrucción</label><textarea id="mensaje" value={mensaje} onChange={e=>setMensaje(e.target.value)} placeholder={esIne?'Opcional: nota del escaneo…':esOpcional?'Ej. oferta, precio y datos del producto…':'Cuéntame qué necesitas…'} className="mt-2 min-h-28 w-full rounded-2xl bg-white p-3 text-tinta ring-2 ring-tinta/10"/></>}
+      {<><label htmlFor="mensaje" className="mt-5 block font-bold text-tinta">{servicio.action==='create_reminder'?'Texto del recordatorio':'Instrucción'}</label><textarea id="mensaje" value={mensaje} onChange={e=>setMensaje(e.target.value)} placeholder={servicio.action==='create_reminder'?'Ej. Pagar la luz mañana a las 9':esIne?'Opcional: nota del escaneo…':esOpcional?'Ej. oferta, precio y datos del producto…':'Cuéntame qué necesitas…'} className="mt-2 min-h-28 w-full rounded-2xl bg-white p-3 text-tinta ring-2 ring-tinta/10"/></>}
       {servicio.action==='fill_form'&&<div className="mt-4 rounded-2xl bg-papel p-4 text-sm text-tinta"><b>Ejemplos:</b><ul className="mt-2 list-disc pl-5"><li>Solicitud de empleo</li><li>Formato escolar</li><li>Solicitud de beca</li><li>Formato de trámite gubernamental</li></ul></div>}
       <button type="button" onClick={()=>void ejecutar()} disabled={cargando||(esIne?(!ineFront||!ineBack):(necesitaArchivo&&!archivos.length))} className="mt-4 w-full rounded-2xl bg-oficial p-4 text-lg font-bold text-carta disabled:opacity-50">{cargando?'Procesando…':esIne?'Escanear INE y generar PDF':LOCAL_ACTIONS.has(servicio.action)?'Procesar en el dispositivo':servicio.action==='create_reminder'?'Programar recordatorio':'Ejecutar'}</button>
       {respuesta&&<div className="mt-4 whitespace-pre-line rounded-2xl bg-white p-4 text-tinta ring-2 ring-tinta/10">{respuesta}</div>}

@@ -233,6 +233,14 @@ export async function registrarDocumento(
   if (!db) return { ok: false, motivo: 'supabase_no_configurado' };
 
   const completado = Boolean(entrada.pdfUrl || entrada.pdfSha256);
+  // Si la clave ya existe, es un reintento: no se vuelve a insertar.
+  const { data: existente } = await db
+    .from('tramites_personales')
+    .select('id')
+    .eq('idempotency_key', entrada.idempotencyKey)
+    .maybeSingle();
+  if (existente) return { ok: true, duplicado: true };
+
   const { error } = await db.from('tramites_personales').upsert(
     {
       tipo: entrada.tipo,

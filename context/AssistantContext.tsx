@@ -42,13 +42,14 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     setMessages(prev => [...prev, userMsg])
 
     try {
-      const data = await llamarApi<{ reply: string }>("/api/assistant", { method: "POST", timeoutMs: 35000, body: { message: text, sessionId } })
-      const reply: Message = { id: String(Date.now() + 1), from: "assistant", text: data.reply, createdAt: new Date().toISOString() }
+      const data = await llamarApi<{ ok: boolean; reply?: string; error?: string }>("/api/assistant", { method: "POST", timeoutMs: 35000, body: { message: text, sessionId } })
+      if (!data.ok) throw new Error(data.error || "No se pudo procesar tu solicitud.")
+      const reply: Message = { id: String(Date.now() + 1), from: "assistant", text: data.reply ?? "Listo.", createdAt: new Date().toISOString() }
       setMessages(prev => [...prev, reply])
 
       // optional: save to Supabase history table (best-effort)
       try {
-        await supabaseSaveHistoryIfPossible({ sessionId, userMessage: text, assistantReply: data.reply })
+        await supabaseSaveHistoryIfPossible({ sessionId, userMessage: text, assistantReply: data.reply ?? "Listo." })
       } catch (e) {
         // non-fatal
         console.debug("Supabase save skipped or failed", e)
