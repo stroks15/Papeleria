@@ -1,3 +1,9 @@
+-- AVISO: instantánea histórica, NO la fuente de verdad. No aplicar solo:
+-- no crea sesiones, estadisticas, papeleria_config, consultas_vehiculares,
+-- tramites_personales ni ventanilla_reclamar_consulta, y no activa RLS.
+-- Fuente de verdad: supabase/migrations/0001_init.sql,
+-- 0002_ventanilla_cdmx.sql, 0003_historial.sql.
+
 # Papelería Arcoíris - Supabase schema
 
 -- Tables: usuarios, tramites, historial
