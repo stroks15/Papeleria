@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "export": "NEXT_EXPORT=1 next build",
+    "export": "npm run export:android",
     "cap:sync": "npm run export:android && npx cap sync android",
     "android:build": "npm run cap:sync && cd android && ./gradlew assembleDebug",
     "export:android": "node scripts/export-android.mjs"
