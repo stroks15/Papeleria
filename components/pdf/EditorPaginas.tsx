@@ -65,9 +65,11 @@ export default function EditorPaginas({ imagenes, paginas, onCambio, plantillaPo
     if (!pagina) return;
     const limpias = sacarDeTodas(paginasRef.current, imagenId);
     const destino = limpias[sel.pagina];
-    if (destino.tipo === 'plantilla' && sel.ranura !== undefined) {
+    if (destino.tipo === 'plantilla') {
+      const ranura = sel.ranura !== undefined ? sel.ranura : destino.ranuras.indexOf(null);
+      if (ranura === -1) return;
       const ranuras = destino.ranuras.slice();
-      ranuras[sel.ranura] = imagenId;
+      ranuras[ranura] = imagenId;
       onCambio(limpias.map((p, i) => (i === sel.pagina ? { ...destino, ranuras } : p)));
     } else if (destino.tipo === 'libre') {
       contadorItems += 1;
