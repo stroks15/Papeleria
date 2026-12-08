@@ -97,7 +97,6 @@ export default function TramiteFlow({ tramite }: { tramite: Tramite }) {
   };
 
   async function abrirSitioOficialDesdeApp() {
-    registrarEvento(tramite.slug, 'completado');
     setErrorSitio(null);
     setAbriendo(true);
 
@@ -106,6 +105,7 @@ export default function TramiteFlow({ tramite }: { tramite: Tramite }) {
 
     try {
       await abrirSitioOficial(tramite.urlOficial, eventosPortal);
+      registrarEvento(tramite.slug, 'completado');
     } catch {
       setErrorSitio(
         'No se pudo abrir el sitio oficial. Verifica tu conexión e inténtalo de nuevo.',

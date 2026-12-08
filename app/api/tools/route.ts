@@ -16,13 +16,41 @@ const MAX_FILES = 5;
 const MAX_IMAGE_CHARS = 8_000_000;
 const MAX_FILE_CHARS = 70_000_000;
 
+// Límite en memoria por IP: 30 peticiones por minuto.
+const LIMITE_PETICIONES = 30;
+const VENTANA_MS = 60_000;
+const peticionesPorIp = new Map<string, { cantidad: number; inicio: number }>();
+
+function ipLimitada(req: Request): boolean {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'desconocida';
+  const ahora = Date.now();
+  const registro = peticionesPorIp.get(ip);
+  if (!registro || ahora - registro.inicio >= VENTANA_MS) {
+    peticionesPorIp.set(ip, { cantidad: 1, inicio: ahora });
+    return false;
+  }
+  registro.cantidad += 1;
+  return registro.cantidad > LIMITE_PETICIONES;
+}
+
+// Tope del cuerpo: suma de los máximos por archivo (5 × 70 M) e imagen (20 × 8 M), más margen.
+const MAX_CUERPO_CHARS = 520_000_000;
+
 export async function OPTIONS(req: Request) {
   return preflight(req);
 }
 
 export async function POST(req: Request) {
+  if (ipLimitada(req)) return jsonWithCors(req, { ok: false, error: 'Demasiadas peticiones. Inténtalo de nuevo en un minuto.' }, { status: 429 });
   try {
-    const body = await req.json();
+    const texto = await req.text();
+    if (texto.length > MAX_CUERPO_CHARS) return jsonWithCors(req, { ok: false, error: 'El cuerpo de la petición supera el tamaño permitido.' }, { status: 413 });
+    let body: any;
+    try {
+      body = JSON.parse(texto);
+    } catch {
+      return jsonWithCors(req, { ok: false, error: 'El cuerpo de la petición no es un JSON válido.' }, { status: 400 });
+    }
     const name = typeof body.name === 'string' ? body.name : '';
     const args = body.args && typeof body.args === 'object' ? body.args : {};
     const images: string[] = Array.isArray(body.images)
@@ -43,6 +71,6 @@ export async function POST(req: Request) {
     return jsonWithCors(req, { ok: true, ...result });
   } catch (error) {
     console.error('Tool error:', error);
-    return jsonWithCors(req, { ok: false, error: error instanceof Error ? error.message : 'No se pudo ejecutar la herramienta.' }, { status: 400 });
+    return jsonWithCors(req, { ok: false, error: 'No se pudo ejecutar la herramienta.' }, { status: 500 });
   }
 }
