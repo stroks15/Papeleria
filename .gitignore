@@ -17,10 +17,11 @@ android/.gradle/
 android/app/build/
 android/build/
 android/.idea/
-android/capacitor-cordova-androidexternallibs/
+android/capacitor-cordova-android-external-libs/
 android/*.iml
 
 # Env files
+.env
 .env.local
 .env.*.local
 

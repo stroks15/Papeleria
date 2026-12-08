@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useEffect, useState } from "react"
-import { Capacitor } from "@capacitor/core"
+import { llamarApi } from "../lib/client/api"
 import { supabase } from "../lib/supabase"
 
 type Message = { id: string; from: "user" | "assistant"; text: string; createdAt: string }
@@ -42,27 +42,21 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     setMessages(prev => [...prev, userMsg])
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_ASSISTANT_API_URL || (Capacitor.isNativePlatform() ? "https://papeleria-arcoiris.vercel.app" : "")
-      const res = await fetch(`${apiBase}/api/assistant`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, sessionId })
-      })
-
-      const data = await res.json()
-      const reply: Message = { id: String(Date.now() + 1), from: "assistant", text: data.reply, createdAt: new Date().toISOString() }
+      const data = await llamarApi<{ ok: boolean; reply?: string; error?: string }>("/api/assistant", { method: "POST", timeoutMs: 35000, body: { message: text, sessionId } })
+      if (!data.ok) throw new Error(data.error || "No se pudo procesar tu solicitud.")
+      const reply: Message = { id: String(Date.now() + 1), from: "assistant", text: data.reply ?? "Listo.", createdAt: new Date().toISOString() }
       setMessages(prev => [...prev, reply])
 
       // optional: save to Supabase history table (best-effort)
       try {
-        await supabaseSaveHistoryIfPossible({ sessionId, userMessage: text, assistantReply: data.reply })
+        await supabaseSaveHistoryIfPossible({ sessionId, userMessage: text, assistantReply: data.reply ?? "Listo." })
       } catch (e) {
         // non-fatal
         console.debug("Supabase save skipped or failed", e)
       }
 
     } catch (e) {
-      const fallback: Message = { id: String(Date.now() + 2), from: "assistant", text: "Perdón, tuve un problema al procesar tu solicitud. Intenta de nuevo." , createdAt: new Date().toISOString() }
+      const fallback: Message = { id: String(Date.now() + 2), from: "assistant", text: e instanceof Error ? e.message : "Perdón, tuve un problema al procesar tu solicitud. Intenta de nuevo." , createdAt: new Date().toISOString() }
       setMessages(prev => [...prev, fallback])
     }
   }

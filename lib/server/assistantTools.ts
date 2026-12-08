@@ -14,7 +14,12 @@ export async function createPdfFromImages(images: string[]): Promise<Buffer> {
   const pdf = await PDFDocument.create();
   for (const input of images) {
     const { mimeType, buffer } = decodeDataUrl(input);
-    const image = mimeType.includes('png') ? await pdf.embedPng(buffer) : await pdf.embedJpg(buffer);
+    if (buffer.byteLength > 15 * 1024 * 1024) throw new Error('La imagen supera el límite de 15 MB.');
+    // Solo PNG y JPEG se incrustan tal cual; el resto (webp, gif, avif…) se convierte a JPEG con sharp.
+    const paraIncrustar = mimeType.includes('png') || mimeType.includes('jpeg') || mimeType.includes('jpg')
+      ? buffer
+      : await sharp(buffer).jpeg().toBuffer();
+    const image = mimeType.includes('png') ? await pdf.embedPng(buffer) : await pdf.embedJpg(paraIncrustar);
     const page = pdf.addPage([595.28, 841.89]);
     const margin = 28;
     const maxW = page.getWidth() - margin * 2;
@@ -27,9 +32,12 @@ export async function createPdfFromImages(images: string[]): Promise<Buffer> {
   return Buffer.from(await pdf.save());
 }
 
-export async function optimizePdf(input: string): Promise<Buffer> {
+export async function optimizePdf(input: string, nombre = ''): Promise<Buffer> {
   const { mimeType, buffer } = decodeDataUrl(input);
-  if (mimeType !== 'application/pdf') throw new Error('El archivo seleccionado no es un PDF.');
+  // No se exige mimeType === 'application/pdf': Android a veces entrega octet-stream.
+  // Se acepta por la magia '%PDF-' o por octet-stream con nombre .pdf.
+  const esPdf = buffer.subarray(0, 5).toString('ascii') === '%PDF-' || (mimeType === 'application/octet-stream' && /\.pdf$/i.test(nombre));
+  if (!esPdf) throw new Error('El archivo seleccionado no es un PDF.');
   if (buffer.byteLength > 50 * 1024 * 1024) throw new Error('El PDF supera el límite de 50 MB.');
   const source = await PDFDocument.load(buffer, { ignoreEncryption: false });
   const output = await PDFDocument.create();
@@ -71,9 +79,9 @@ export async function executeAssistantTool(
   }
 
   if (name === 'compress_pdf') {
-    const file = inputFiles.find((x) => x.mimeType === 'application/pdf');
+    const file = inputFiles.find((x) => x.mimeType === 'application/pdf' || (x.mimeType === 'application/octet-stream' && /\.pdf$/i.test(x.name)));
     if (!file) throw new Error('Selecciona un archivo PDF.');
-    const pdf = await optimizePdf(file.data);
+    const pdf = await optimizePdf(file.data, file.name);
     return {
       summary: { optimized: true, originalBytes: file.data.length, outputBytes: pdf.length, mimeType: 'application/pdf' },
       artifact: { filename: file.name.replace(/\.pdf$/i, '') + '-optimizado.pdf', mimeType: 'application/pdf', dataBase64: pdf.toString('base64'), size: pdf.length },
