@@ -6,8 +6,9 @@ export function generateStaticParams() {
   return aiServicios.map((servicio) => ({ id: servicio.id }));
 }
 
-export default function ServicioPage({ params }: { params: { id: string } }) {
-  const servicio = aiServicios.find((item) => item.id === params.id);
+export default async function ServicioPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const servicio = aiServicios.find((item) => item.id === id);
   if (!servicio) notFound();
   return <ServicioClient servicio={servicio} />;
 }

@@ -11,7 +11,7 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.PluginMethod;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -30,6 +30,8 @@ public class FileSaverPlugin extends Plugin {
             call.reject("Archivo inválido.");
             return;
         }
+
+        filename = filename.replace('/', '_').replace('\\', '_');
 
         try {
             byte[] bytes = Base64.decode(dataBase64, Base64.DEFAULT);

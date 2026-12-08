@@ -22,7 +22,7 @@ const CACHE_OK = 'public, s-maxage=300, stale-while-revalidate=3600';
 const CACHE_ESTATICO = 'public, s-maxage=3600, stale-while-revalidate=86400';
 const SIN_CACHE = 'no-store';
 
-type Contexto = { params: { tipo: string } };
+type Contexto = { params: Promise<{ tipo: string }> };
 
 export async function OPTIONS(req: Request) {
   return preflight(req);
@@ -34,7 +34,7 @@ export async function OPTIONS(req: Request) {
  * GET /api/tramites/acta           -> siempre REQUIRES_VIEWPORT_FALLBACK (Llave CDMX)
  */
 export async function GET(req: Request, { params }: Contexto) {
-  const tipo = params.tipo;
+  const { tipo } = await params;
   if (!esTipoTramite(tipo)) {
     return jsonConCors(req, { status: 'ERROR', motivo: 'tipo_desconocido' }, { status: 404, headers: { 'Cache-Control': SIN_CACHE } });
   }
@@ -69,7 +69,7 @@ export async function GET(req: Request, { params }: Contexto) {
  * Guarda los metadatos del PDF capturado en el WebView (nunca el PDF).
  */
 export async function POST(req: Request, { params }: Contexto) {
-  const tipo = params.tipo;
+  const { tipo } = await params;
   const sinCache = { 'Cache-Control': SIN_CACHE };
   if (!esTipoTramite(tipo)) {
     return jsonConCors(req, { ok: false, motivo: 'tipo_desconocido' }, { status: 404, headers: sinCache });
