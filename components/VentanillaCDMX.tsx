@@ -45,9 +45,9 @@ type Visor = {
 };
 
 const ACCESOS: Array<{ tipo: TipoTramite; emoji: string; titulo: string; detalle: string }> = [
-  { tipo: 'tenencia', emoji: '🚗', titulo: 'Adeudos de tenencia', detalle: 'Consulta y descarga tu formato de adeudos con la placa.' },
-  { tipo: 'verificacion', emoji: '🌿', titulo: 'Verificación vehicular', detalle: 'Estatus de tu verificación y citas con la placa.' },
-  { tipo: 'acta', emoji: '📜', titulo: 'Acta del Registro Civil', detalle: 'Copia certificada. Necesitas tu Llave CDMX.' },
+  { tipo: 'tenencia', emoji: '🚗', titulo: 'Adeudos de tenencia', detalle: 'Abre el portal oficial en una pestaña nueva para consultar y descargar tu formato de adeudos. La placa se captura en el portal.' },
+  { tipo: 'verificacion', emoji: '🌿', titulo: 'Verificación vehicular', detalle: 'Abre el portal oficial en una pestaña nueva para ver el estatus de tu verificación y tus citas. La placa se captura en el portal.' },
+  { tipo: 'acta', emoji: '📜', titulo: 'Acta del Registro Civil', detalle: 'Abre el portal oficial en una pestaña nueva para pedir tu copia certificada. Necesitas tu Llave CDMX.' },
 ];
 
 const MOTIVOS_FALLBACK: Record<string, string> = {
@@ -338,7 +338,7 @@ export default function VentanillaCDMX() {
               onClick={() => void iniciar(acceso.tipo)}
               className={`mt-3 w-full rounded-2xl py-3.5 text-base font-bold disabled:opacity-50 ${C.boton}`}
             >
-              {fase === 'consultando' && tipoDelResultado === undefined && acceso.tipo !== 'acta' ? 'Consultando…' : acceso.tipo === 'acta' ? 'Abrir Registro Civil' : 'Consultar'}
+              {fase === 'consultando' && tipoDelResultado === undefined && acceso.tipo !== 'acta' ? 'Abriendo el portal…' : acceso.tipo === 'acta' ? 'Abrir Registro Civil' : 'Consultar'}
             </button>
           </div>
         ))}
@@ -347,7 +347,7 @@ export default function VentanillaCDMX() {
       {/* Estado */}
       <section aria-live="polite" className="flex flex-col gap-3">
         {fase === 'consultando' && (
-          <p className={`rounded-2xl p-4 font-semibold ${C.papel} ${C.tinta}`}>Consultando el portal oficial… esto puede tardar unos segundos.</p>
+          <p className={`rounded-2xl p-4 font-semibold ${C.papel} ${C.tinta}`}>Abriendo el portal oficial en una pestaña nueva… Captura tu placa directamente en el portal; la app no transfiere tu placa.</p>
         )}
         {fase === 'procesando' && (
           <p className={`rounded-2xl p-4 font-semibold ${C.papel} ${C.tinta}`}>Recibimos tu documento. Guardándolo…</p>
