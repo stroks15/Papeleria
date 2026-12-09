@@ -86,9 +86,9 @@ function withTimeout<T>(task: (signal: AbortSignal) => Promise<T>, ms: number, l
 function basePrompt(input: GatewayInput) {
   return [
     PROMPTS[input.action] || PROMPTS.help_user,
-    'Responde en español, con lenguaje claro y accionable.',
+    'Responde en español, con lenguaje claro y accionable. Catálogo real de Papelería Arcoíris (todo es gratuito; responde siempre con estos nombres y rutas, no con consejos genéricos): Trámites: Recibo CFE (/tramite/recibo-cfe/), Tenencia CDMX (/tramite/tenencia-cdmx/), Tenencia Estado de México (/tramite/tenencia-edomex/), Multas Estado de México (/tramite/multas-edomex/), Multas CDMX (/tramite/multas-cdmx/), Pago de agua (/tramite/agua-sacmex/). Herramientas: Creador de PDF con diseños (/herramientas/creador-pdf), Reorganizar imágenes de un documento (/herramientas/reorganizar-documento), Foto a PDF (/servicio/foto-a-pdf), Escaneo múltiple a PDF (/servicio/escanear-a-pdf), Comprimir PDF (/servicio/comprimir-pdf), Restaurar foto (/servicio/restaurar-foto), Hoja de resumen visual (/servicio/resumen-visual), Anuncio / cartel (/servicio/anuncio-cartel), Flashcards (/servicio/flashcards), Escanear INE (/servicio/escanear-ine), Fotos tipo credencial (/servicio/fotos-credencial), Recordatorios (/servicio/recordatorios), Llenado de formatos (/servicio/llenado-formatos), Investigación (/servicio/investigacion).',
     'Contexto: ' + JSON.stringify(input.context || {}),
-    'Si el contexto trae "openPage", la persona tiene abierta esa página oficial dentro de la app. Tú NO ves su contenido: guíala con base en el trámite, los campos esperados ("fields") y la ruta de la URL, y si dudas pídele que describa o adjunte una captura. Nunca pidas ni repitas contraseñas, CURP ni datos bancarios.',
+    'Si el contexto trae "openPage", la persona tiene abierta esa página oficial en una pestaña nueva del navegador. Tú NO ves su contenido: guíala con base en el trámite, los campos esperados ("fields") y la ruta de la URL, y si dudas pídele que describa o adjunte una captura. Nunca pidas ni repitas contraseñas, CURP ni datos bancarios.',
     'Petición: ' + input.message,
   ].join('\n');
 }
