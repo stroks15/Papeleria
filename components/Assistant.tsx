@@ -5,7 +5,8 @@ import { Capacitor } from '@capacitor/core';
 import type { Tramite } from '@/lib/tramites';
 import { nombresPasos } from '@/lib/tramites';
 import { llamarApi, ApiError } from '@/lib/client/api';
-import AjusteServidor from '@/components/AjusteServidor';import Markdown from './Markdown';
+import AjusteServidor from '@/components/AjusteServidor';
+  import Markdown from './Markdown';
 
 // Color de marca duplicado a propósito: si la hoja de estilos del tema no cargara
 // en el WebView de la APK, el asistente seguiría siendo visible.
