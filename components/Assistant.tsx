@@ -5,7 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import type { Tramite } from '@/lib/tramites';
 import { nombresPasos } from '@/lib/tramites';
 import { llamarApi, ApiError } from '@/lib/client/api';
-import AjusteServidor from '@/components/AjusteServidor';
+import AjusteServidor from '@/components/AjusteServidor';import Markdown from './Markdown';
 
 // Color de marca duplicado a propósito: si la hoja de estilos del tema no cargara
 // en el WebView de la APK, el asistente seguiría siendo visible.
@@ -144,7 +144,7 @@ export default function Assistant({ modo = 'inicio', tramite, pasoActual, ayudaC
               <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar asistente" className="rounded-full bg-papel px-4 py-2 text-xl font-black text-tinta shadow-sm">✕</button>
             </div>
 
-            <div className="mb-4 max-h-56 overflow-y-auto rounded-2xl border-2 border-black/10 bg-white p-4 text-base font-medium leading-6 text-tinta shadow-inner" aria-live="polite">{mensaje}</div>
+            <div className="mb-4 max-h-56 overflow-y-auto rounded-2xl border-2 border-black/10 bg-white p-4 text-base font-medium leading-6 text-tinta shadow-inner" aria-live="polite"><Markdown text={mensaje} /></div>
 
             <label className="mb-3 block cursor-pointer rounded-2xl border-2 border-dashed border-oficial bg-papel px-4 py-4 text-center text-sm font-bold text-tinta">
               📎 Adjuntar imagen o PDF (opcional)
@@ -157,7 +157,7 @@ export default function Assistant({ modo = 'inicio', tramite, pasoActual, ayudaC
 
             {archivoGenerado && (
               <div className="mb-3 rounded-2xl border-2 border-black/10 bg-papel p-3">
-                <p className="text-sm font-bold text-tinta">Archivo listo: {archivoGenerado.filename}</p>
+                <p className="text-sm font-bold text-tinta">Archivo listo:{' '}{archivoGenerado.filename}</p>
                 <button type="button" onClick={()=>void descargarArtifact()} style={{ backgroundColor: COLOR_OFICIAL, color: '#FFFFFF' }} className="mt-2 rounded-xl px-4 py-2 text-sm font-bold">Descargar</button>
               </div>
             )}
