@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from 'next/link';import Markdown from './Markdown';
 import { Capacitor } from '@capacitor/core';
 import type { AIServicio } from '@/lib/ai-services';
 import { credentialSheet, photosToPdf, compressPdf, restorePhoto } from '@/lib/client/localTools';
@@ -137,7 +137,7 @@ export default function ServicioClient({ servicio }:{servicio:AIServicio}) {
       {<><label htmlFor="mensaje" className="mt-5 block font-bold text-tinta">{servicio.action==='create_reminder'?'Texto del recordatorio':'Instrucción'}</label><textarea id="mensaje" value={mensaje} onChange={e=>setMensaje(e.target.value)} placeholder={servicio.action==='create_reminder'?'Ej. Pagar la luz mañana a las 9':esIne?'Opcional: nota del escaneo…':esOpcional?'Ej. oferta, precio y datos del producto…':'Cuéntame qué necesitas…'} className="mt-2 min-h-28 w-full rounded-2xl bg-white p-3 text-tinta ring-2 ring-tinta/10"/></>}
       {servicio.action==='fill_form'&&<div className="mt-4 rounded-2xl bg-papel p-4 text-sm text-tinta"><b>Ejemplos:</b><ul className="mt-2 list-disc pl-5"><li>Solicitud de empleo</li><li>Formato escolar</li><li>Solicitud de beca</li><li>Formato de trámite gubernamental</li></ul></div>}
       <button type="button" onClick={()=>void ejecutar()} disabled={cargando||(esIne?(!ineFront||!ineBack):(necesitaArchivo&&!archivos.length))} className="mt-4 w-full rounded-2xl bg-oficial p-4 text-lg font-bold text-carta disabled:opacity-50">{cargando?'Procesando…':esIne?'Escanear INE y generar PDF':LOCAL_ACTIONS.has(servicio.action)?'Procesar en el dispositivo':servicio.action==='create_reminder'?'Programar recordatorio':'Ejecutar'}</button>
-      {respuesta&&<div className="mt-4 whitespace-pre-line rounded-2xl bg-white p-4 text-tinta ring-2 ring-tinta/10">{respuesta}</div>}
+      {respuesta&&<div className="mt-4 whitespace-pre-line rounded-2xl bg-white p-4 text-tinta ring-2 ring-tinta/10"><Markdown text={respuesta} /></div>}
       {artifact&&<div className="mt-4 rounded-2xl bg-papel p-4"><b className="text-tinta">Archivo listo:{' '}{artifact.filename}</b>{artifact.mimeType==='application/pdf'&&<p className="mt-1 text-xs text-tinta-suave">El PDF se descargó automáticamente.</p>}{artifact.mimeType==='image/png'&&<><p className="mt-1 text-xs text-tinta-suave">La imagen PNG se guardó automáticamente.</p><img src={'data:image/png;base64,'+artifact.dataBase64} alt="Vista previa del anuncio" className="mt-3 w-full rounded-xl ring-2 ring-tinta/10"/></>}<button type="button" onClick={()=>descargar(artifact)} className="mt-3 w-full rounded-xl bg-oficial p-3 font-bold text-carta">{artifact.mimeType==='image/png'?'Guardar PNG de nuevo':'Descargar de nuevo'}</button></div>}
     </section>
   </main>;
