@@ -38,7 +38,7 @@ const MIN_ATTEMPT_MS = 1_500;
 
 const PROMPTS: Record<string, string> = {
   create_cheatsheet: 'Convierte el material en una hoja de resumen visual para estudiar. Usa títulos, conceptos clave, ejemplos, errores comunes y una sección final de repaso. No inventes datos que no estén en el material.',
-  create_flashcards: 'Convierte el material en 10-20 flashcards, ordenadas de básico a avanzado y basadas únicamente en el material proporcionado.',
+  create_flashcards: 'Convierte el material en 10-20 flashcards, ordenadas de básico a avanzado y basadas únicamente en el material proporcionado. Empieza directamente con las flashcards, sin preámbulos ni explicaciones.',
   fill_form: 'Analiza el formato y guía al usuario campo por campo. Identifica etiqueta, dato esperado, ejemplo y advertencia. Nunca rellenes contraseñas, códigos de verificación ni CAPTCHA.',
   research_topic: 'Prepara una investigación educativa clara. Separa hechos, conceptos, preguntas abiertas y fuentes sugeridas. Si no tienes navegación ni fuentes proporcionadas, dilo explícitamente y no inventes referencias.',
   create_local_ad: 'Redacta contenido corto para un anuncio de papelería: título, oferta, descripción y llamada a la acción.',
