@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from 'next/link';import Markdown from './Markdown';
 import { Capacitor } from '@capacitor/core';
 import type { AIServicio } from '@/lib/ai-services';
 import { credentialSheet, photosToPdf, compressPdf, restorePhoto } from '@/lib/client/localTools';
@@ -115,7 +115,7 @@ export default function ServicioClient({ servicio }:{servicio:AIServicio}) {
             <button type="button" onClick={()=>frontGallery.current?.click()} className="rounded-xl bg-white p-3 font-bold text-tinta">🖼️ Galería</button>
             <button type="button" onClick={()=>frontCamera.current?.click()} className="rounded-xl bg-white p-3 font-bold text-tinta">📷 Cámara</button>
           </div>
-          {ineFront&&<p className="mt-2 truncate text-sm text-tinta">✓ {ineFront.name}</p>}
+          {ineFront&&<p className="mt-2 truncate text-sm text-tinta">✓ {' '}{ineFront.name}</p>}
         </div>
         <div className="rounded-2xl bg-papel p-4">
           <b className="text-tinta">2. Reverso de la INE</b>
@@ -125,20 +125,20 @@ export default function ServicioClient({ servicio }:{servicio:AIServicio}) {
             <button type="button" onClick={()=>backGallery.current?.click()} className="rounded-xl bg-white p-3 font-bold text-tinta">🖼️ Galería</button>
             <button type="button" onClick={()=>backCamera.current?.click()} className="rounded-xl bg-white p-3 font-bold text-tinta">📷 Cámara</button>
           </div>
-          {ineBack&&<p className="mt-2 truncate text-sm text-tinta">✓ {ineBack.name}</p>}
+          {ineBack&&<p className="mt-2 truncate text-sm text-tinta">✓ {' '}{ineBack.name}</p>}
         </div>
         <p className="rounded-2xl bg-white p-3 text-sm text-tinta">El PDF tendrá una página tamaño carta, con frente y reverso recortados, enderezados y colocados a escala de la plantilla.</p>
       </div>: (necesitaArchivo||esOpcional)&&<div className="mt-5"><input ref={galleryRef} type="file" accept={accept} multiple={servicio.input==='images'||servicio.input==='images-or-pdf'} className="sr-only" onChange={e=>{seleccionar(e.target.files);e.target.value='';}}/><input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={e=>{seleccionar(e.target.files);e.target.value='';}}/>
         <div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>galleryRef.current?.click()} className="rounded-2xl border-2 border-dashed border-oficial bg-papel p-4 font-bold text-tinta">🖼️ Galería</button>{(servicio.input==='images'||servicio.input==='images-or-pdf'||esOpcional)&&<button type="button" onClick={()=>cameraRef.current?.click()} className="rounded-2xl border-2 border-dashed border-oficial bg-white p-4 font-bold text-tinta">📷 Tomar foto</button>}</div>
         {esOpcional&&<p className="mt-2 text-xs text-tinta-suave">Foto opcional: puedes hacer el anuncio solo con texto.</p>}
-        {archivos.length>0&&<p className="mt-3 rounded-2xl bg-papel p-3 text-sm text-tinta">{archivos.length} archivo(s) seleccionado(s).</p>}</div>}
+        {archivos.length>0&&<p className="mt-3 rounded-2xl bg-papel p-3 text-sm text-tinta">{archivos.length}{' '}archivo(s) seleccionado(s).</p>}</div>}
 
       {servicio.action==='create_reminder'&&<div className="mt-5"><label htmlFor="fecha" className="font-bold text-tinta">Fecha y hora</label><input id="fecha" type="datetime-local" value={fechaRecordatorio} onChange={e=>setFechaRecordatorio(e.target.value)} className="mt-2 w-full rounded-2xl bg-white p-3 text-tinta ring-2 ring-tinta/10"/></div>}
       {<><label htmlFor="mensaje" className="mt-5 block font-bold text-tinta">{servicio.action==='create_reminder'?'Texto del recordatorio':'Instrucción'}</label><textarea id="mensaje" value={mensaje} onChange={e=>setMensaje(e.target.value)} placeholder={servicio.action==='create_reminder'?'Ej. Pagar la luz mañana a las 9':esIne?'Opcional: nota del escaneo…':esOpcional?'Ej. oferta, precio y datos del producto…':'Cuéntame qué necesitas…'} className="mt-2 min-h-28 w-full rounded-2xl bg-white p-3 text-tinta ring-2 ring-tinta/10"/></>}
       {servicio.action==='fill_form'&&<div className="mt-4 rounded-2xl bg-papel p-4 text-sm text-tinta"><b>Ejemplos:</b><ul className="mt-2 list-disc pl-5"><li>Solicitud de empleo</li><li>Formato escolar</li><li>Solicitud de beca</li><li>Formato de trámite gubernamental</li></ul></div>}
       <button type="button" onClick={()=>void ejecutar()} disabled={cargando||(esIne?(!ineFront||!ineBack):(necesitaArchivo&&!archivos.length))} className="mt-4 w-full rounded-2xl bg-oficial p-4 text-lg font-bold text-carta disabled:opacity-50">{cargando?'Procesando…':esIne?'Escanear INE y generar PDF':LOCAL_ACTIONS.has(servicio.action)?'Procesar en el dispositivo':servicio.action==='create_reminder'?'Programar recordatorio':'Ejecutar'}</button>
-      {respuesta&&<div className="mt-4 whitespace-pre-line rounded-2xl bg-white p-4 text-tinta ring-2 ring-tinta/10">{respuesta}</div>}
-      {artifact&&<div className="mt-4 rounded-2xl bg-papel p-4"><b className="text-tinta">Archivo listo: {artifact.filename}</b>{artifact.mimeType==='application/pdf'&&<p className="mt-1 text-xs text-tinta-suave">El PDF se descargó automáticamente.</p>}{artifact.mimeType==='image/png'&&<><p className="mt-1 text-xs text-tinta-suave">La imagen PNG se guardó automáticamente.</p><img src={'data:image/png;base64,'+artifact.dataBase64} alt="Vista previa del anuncio" className="mt-3 w-full rounded-xl ring-2 ring-tinta/10"/></>}<button type="button" onClick={()=>descargar(artifact)} className="mt-3 w-full rounded-xl bg-oficial p-3 font-bold text-carta">{artifact.mimeType==='image/png'?'Guardar PNG de nuevo':'Descargar de nuevo'}</button></div>}
+      {respuesta&&<div className="mt-4 whitespace-pre-line rounded-2xl bg-white p-4 text-tinta ring-2 ring-tinta/10"><Markdown text={respuesta} /></div>}
+      {artifact&&<div className="mt-4 rounded-2xl bg-papel p-4"><b className="text-tinta">Archivo listo:{' '}{artifact.filename}</b>{artifact.mimeType==='application/pdf'&&<p className="mt-1 text-xs text-tinta-suave">El PDF se descargó automáticamente.</p>}{artifact.mimeType==='image/png'&&<><p className="mt-1 text-xs text-tinta-suave">La imagen PNG se guardó automáticamente.</p><img src={'data:image/png;base64,'+artifact.dataBase64} alt="Vista previa del anuncio" className="mt-3 w-full rounded-xl ring-2 ring-tinta/10"/></>}<button type="button" onClick={()=>descargar(artifact)} className="mt-3 w-full rounded-xl bg-oficial p-3 font-bold text-carta">{artifact.mimeType==='image/png'?'Guardar PNG de nuevo':'Descargar de nuevo'}</button></div>}
     </section>
   </main>;
 }

@@ -18,6 +18,6 @@ export const aiServicios: AIServicio[] = [
   { id: 'escanear-ine', title: 'Escanear INE', emoji: '🪪', action: 'scan_ine', input: 'images', description: 'Toma o selecciona frente y reverso de tu INE y genera un PDF escaneado, recortado y acomodado.' },
   { id: 'fotos-credencial', title: 'Fotos tipo credencial', emoji: '🪪', action: 'create_id_photos', input: 'images', description: 'Selecciona una foto y prepara una hoja tipo credencial.' },
   { id: 'recordatorios', title: 'Recordatorios', emoji: '⏰', action: 'create_reminder', input: 'text', description: 'Describe el recordatorio y la IA te ayuda a organizarlo.' },
-  { id: 'llenado-formatos', title: 'Llenado de formatos', emoji: '📝', action: 'fill_form', input: 'text', description: 'Pide ayuda para llenar un formato; puedes describirlo o adjuntarlo opcionalmente desde ArcoirisAI.' },
-  { id: 'investigacion', title: 'Investigación', emoji: '🔎', action: 'research_topic', input: 'text', description: 'Investiga un tema sin obligarte a subir archivos; el material adjunto es opcional.' },
+  { id: 'llenado-formatos', title: 'Llenado de formatos', emoji: '📝', action: 'fill_form', input: 'text', description: 'La IA te da una guía paso a paso para llenar el formato; no llena el formato real. Puedes describirlo o adjuntarlo opcionalmente desde ArcoirisAI.' },
+  { id: 'investigacion', title: 'Investigación', emoji: '🔎', action: 'research_topic', input: 'text', description: 'La IA redacta la investigación desde su conocimiento, sin navegar en vivo por internet. No necesitas subir archivos; el material adjunto es opcional.' },
 ]

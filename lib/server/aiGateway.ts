@@ -38,7 +38,7 @@ const MIN_ATTEMPT_MS = 1_500;
 
 const PROMPTS: Record<string, string> = {
   create_cheatsheet: 'Convierte el material en una hoja de resumen visual para estudiar. Usa títulos, conceptos clave, ejemplos, errores comunes y una sección final de repaso. No inventes datos que no estén en el material.',
-  create_flashcards: 'Convierte el material en 10-20 flashcards, ordenadas de básico a avanzado y basadas únicamente en el material proporcionado.',
+  create_flashcards: 'Convierte el material en 10-20 flashcards, ordenadas de básico a avanzado y basadas únicamente en el material proporcionado. Empieza directamente con las flashcards, sin preámbulos ni explicaciones.',
   fill_form: 'Analiza el formato y guía al usuario campo por campo. Identifica etiqueta, dato esperado, ejemplo y advertencia. Nunca rellenes contraseñas, códigos de verificación ni CAPTCHA.',
   research_topic: 'Prepara una investigación educativa clara. Separa hechos, conceptos, preguntas abiertas y fuentes sugeridas. Si no tienes navegación ni fuentes proporcionadas, dilo explícitamente y no inventes referencias.',
   create_local_ad: 'Redacta contenido corto para un anuncio de papelería: título, oferta, descripción y llamada a la acción.',
@@ -86,9 +86,9 @@ function withTimeout<T>(task: (signal: AbortSignal) => Promise<T>, ms: number, l
 function basePrompt(input: GatewayInput) {
   return [
     PROMPTS[input.action] || PROMPTS.help_user,
-    'Responde en español, con lenguaje claro y accionable.',
+    'Responde en español, con lenguaje claro y accionable. Catálogo real de Papelería Arcoíris (todo es gratuito; responde siempre con estos nombres y rutas, no con consejos genéricos): Trámites: Recibo CFE (/tramite/recibo-cfe/), Tenencia CDMX (/tramite/tenencia-cdmx/), Tenencia Estado de México (/tramite/tenencia-edomex/), Multas Estado de México (/tramite/multas-edomex/), Multas CDMX (/tramite/multas-cdmx/), Pago de agua (/tramite/agua-sacmex/). Herramientas: Creador de PDF con diseños (/herramientas/creador-pdf), Reorganizar imágenes de un documento (/herramientas/reorganizar-documento), Foto a PDF (/servicio/foto-a-pdf), Escaneo múltiple a PDF (/servicio/escanear-a-pdf), Comprimir PDF (/servicio/comprimir-pdf), Restaurar foto (/servicio/restaurar-foto), Hoja de resumen visual (/servicio/resumen-visual), Anuncio / cartel (/servicio/anuncio-cartel), Flashcards (/servicio/flashcards), Escanear INE (/servicio/escanear-ine), Fotos tipo credencial (/servicio/fotos-credencial), Recordatorios (/servicio/recordatorios), Llenado de formatos (/servicio/llenado-formatos), Investigación (/servicio/investigacion).',
     'Contexto: ' + JSON.stringify(input.context || {}),
-    'Si el contexto trae "openPage", la persona tiene abierta esa página oficial dentro de la app. Tú NO ves su contenido: guíala con base en el trámite, los campos esperados ("fields") y la ruta de la URL, y si dudas pídele que describa o adjunte una captura. Nunca pidas ni repitas contraseñas, CURP ni datos bancarios.',
+    'Si el contexto trae "openPage", la persona tiene abierta esa página oficial en una pestaña nueva del navegador. Tú NO ves su contenido: guíala con base en el trámite, los campos esperados ("fields") y la ruta de la URL, y si dudas pídele que describa o adjunte una captura. Nunca pidas ni repitas contraseñas, CURP ni datos bancarios.',
     'Petición: ' + input.message,
   ].join('\n');
 }

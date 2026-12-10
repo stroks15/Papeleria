@@ -228,7 +228,7 @@ export default function TramiteFlow({ tramite }: { tramite: Tramite }) {
             <div className="rounded-3xl border-2 border-oficial/20 bg-carta p-4 shadow-sm">
               <p className="font-semibold text-tinta">Datos listos para copiar al portal oficial</p>
               <p className="mt-1 text-sm text-tinta-suave">
-                La APK no rellena el portal automáticamente. Copia cada dato aquí y pégalo manualmente en el campo indicado del sitio oficial.
+                La app no rellena el portal automáticamente. Copia cada dato aquí y pégalo manualmente en el campo indicado del sitio oficial.
               </p>
               <div className="mt-3 flex flex-col gap-2">
                 {tramite.campos.map((campo) => (
@@ -257,7 +257,7 @@ export default function TramiteFlow({ tramite }: { tramite: Tramite }) {
                 Si el sitio oficial te pide una verificación
               </p>
               <p className="mt-1 text-sm text-tinta-suave">
-                El sitio oficial se abre dentro de la app. Si te pide una verificación
+                El sitio oficial se abre en una pestaña nueva del navegador. Si te pide una verificación
                 de seguridad, complétala ahí mismo (la app no puede resolver CAPTCHAs
                 por ti). Cuando termines, toca «Cerrar» y pregúntale a ArcoirisAI
                 «¿Qué sigue?».
